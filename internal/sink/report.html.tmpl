@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="{{.Lang}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{t "report.title"}} — {{when .Stats.Start}}</title>
+<style>
+:root{--bg:#f7f7f5;--fg:#1d1f21;--muted:#61676e;--card:#fff;--line:#e1e3e6;--crit:#b3261e;--high:#d9480f;--med:#b08800;--low:#1c7ed6;--info:#5c677d;--ok:#2b8a3e}
+@media (prefers-color-scheme:dark){:root{--bg:#16181b;--fg:#e6e6e6;--muted:#9aa3ad;--card:#1f2226;--line:#33373d}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:1180px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:24px;margin:0 0 4px}h2{font-size:18px;margin:32px 0 12px;border-bottom:1px solid var(--line);padding-bottom:6px}
+.muted{color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:16px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px}
+.tile b{display:block;font-size:22px}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+th,td{text-align:left;padding:6px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+td.num{text-align:right;white-space:nowrap}
+.wrap{overflow-x:auto}
+.sev{display:inline-block;padding:1px 8px;border-radius:10px;color:#fff;font-size:12px;font-weight:600;white-space:nowrap}
+.sev-critical{background:var(--crit)}.sev-high{background:var(--high)}.sev-medium{background:var(--med)}.sev-low{background:var(--low)}.sev-info{background:var(--info)}
+.alert{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--info);border-radius:8px;padding:12px 14px;margin-bottom:10px}
+.alert.critical{border-left-color:var(--crit)}.alert.high{border-left-color:var(--high)}.alert.medium{border-left-color:var(--med)}.alert.low{border-left-color:var(--low)}
+.alert h3{margin:0 0 4px;font-size:15px}
+.alert dl{display:grid;grid-template-columns:max-content 1fr;gap:2px 12px;margin:8px 0 0;font-size:13px}
+.alert dt{color:var(--muted)}.alert dd{margin:0;word-break:break-all;font-family:ui-monospace,Consolas,monospace}
+.fix{margin-top:6px}
+code,.mono{font-family:ui-monospace,Consolas,monospace;font-size:12.5px}
+.note{font-size:12px;color:var(--muted);margin-top:40px;border-top:1px solid var(--line);padding-top:12px}
+@media print{body{background:#fff}.alert,.tile,table{break-inside:avoid}}
+</style>
+</head>
+<body>
+<main>
+<h1>{{t "report.title"}}</h1>
+<div class="muted">{{t "report.generated"}} {{when .Generated}} · Tamis {{.Meta.Version}}{{if .Meta.Hostname}} · {{.Meta.Hostname}}{{end}}{{if .Anonymized}} · {{t "report.anonymized"}}{{end}}</div>
+
+<div class="grid">
+  <div class="tile"><span class="muted">{{t "report.backend"}}</span><b>{{.Stats.Backend}}</b><span class="mono">{{.Interface}}</span></div>
+  <div class="tile"><span class="muted">{{t "report.period"}}</span><b>{{.Duration}}</b><span class="muted">{{when .Stats.Start}}</span></div>
+  <div class="tile"><span class="muted">{{t "report.packets"}}</span><b>{{.Stats.Packets}}</b><span class="muted">{{bytes .Stats.Bytes}}</span></div>
+  <div class="tile"><span class="muted">{{t "report.flows"}}</span><b>{{len .Flows}}</b></div>
+  <div class="tile"><span class="muted">{{t "report.alerts"}}</span><b>{{len .Alerts}}</b>
+    <span>{{range .SevCounts}}{{if .Count}}<span class="sev sev-{{.Sev}}">{{.Count}} {{sev .Sev}}</span> {{end}}{{end}}</span></div>
+</div>
+{{if .Stats.Disabled}}<p class="muted">{{t "report.disabled"}} {{join .Stats.Disabled ", "}}</p>{{end}}
+{{if or .Stats.Dropped .Stats.SourceDrops}}<p class="muted">{{t "report.dropped" "n" (printf "%d" (add .Stats.Dropped .Stats.SourceDrops))}}</p>{{end}}
+
+<h2>{{t "tab.alerts"}}</h2>
+{{if not .Alerts}}<p class="muted">{{t "report.no_alerts"}}</p>{{end}}
+{{range .Alerts}}
+<div class="alert {{.Severity}}">
+  <h3><span class="sev sev-{{.Severity}}">{{sev .Severity}}</span> {{.Title}}</h3>
+  <div class="muted">{{when .Time}}{{if gt .Count 1}} · {{t "report.occurrences" "n" (printf "%d" .Count)}} · {{t "report.last_seen"}} {{when .LastSeen}}{{end}} · {{.Detector}}{{if .Process}} · {{.Process}}{{if .PID}} (PID {{.PID}}){{end}}{{end}}</div>
+  <p>{{.Explain}}</p>
+  <div class="fix"><b>{{t "report.fix"}}</b> {{.Fix}}</div>
+  <dl>{{if .Flow}}<dt>{{field "flow"}}</dt><dd>{{.Flow}}</dd>{{end}}{{range .Evidence}}<dt>{{field .Name}}</dt><dd>{{.Value}}</dd>{{end}}</dl>
+</div>
+{{end}}
+
+{{if .TLS}}
+<h2>{{t "report.tls_title"}}</h2>
+<div class="wrap"><table>
+<tr><th>{{t "col.severity"}}</th><th>{{t "col.finding"}}</th><th>{{t "col.process"}}</th><th>{{t "col.flow"}}</th></tr>
+{{range .TLS}}<tr><td><span class="sev sev-{{.Severity}}">{{sev .Severity}}</span></td><td>{{.Title}}</td><td>{{if .Process}}{{.Process}}{{else}}<span class="muted">{{t "proc.unknown"}}</span>{{end}}</td><td class="mono">{{.Flow}}</td></tr>{{end}}
+</table></div>
+{{end}}
+
+<h2>{{t "tab.flows"}}</h2>
+{{if .Processes}}
+<div class="wrap"><table>
+<tr><th>{{t "col.process"}}</th><th>{{t "col.flows"}}</th><th>{{t "col.out"}}</th><th>{{t "col.in"}}</th><th>{{t "col.destinations"}}</th></tr>
+{{range .Processes}}<tr><td>{{if .Process}}<b>{{.Process}}</b>{{if .PID}} <span class="muted">PID {{.PID}}</span>{{end}}{{if .Service}}<br><span class="muted">{{.Service}}</span>{{end}}{{if .Publisher}}<br><span class="muted">{{.Publisher}}</span>{{end}}{{else}}<span class="muted">{{t "proc.unknown"}}</span>{{end}}</td>
+<td class="num">{{.Flows}}</td><td class="num">{{bytes .BytesOut}}</td><td class="num">{{bytes .BytesIn}}</td><td class="mono">{{join .Dests ", "}}</td></tr>{{end}}
+</table></div>
+{{else}}<p class="muted">{{t "report.no_flows"}}</p>{{end}}
+
+{{if .Flows}}
+<h3>{{t "report.top_flows"}}</h3>
+<div class="wrap"><table>
+<tr><th>{{t "col.proto"}}</th><th>{{t "col.client"}}</th><th>{{t "col.server"}}</th><th>{{t "col.name"}}</th><th>TLS</th><th>{{t "col.process"}}</th><th>{{t "col.out"}}</th><th>{{t "col.in"}}</th></tr>
+{{range .Flows}}<tr><td>{{.Proto}}</td><td class="mono">{{.Client}}:{{.ClientPort}}</td><td class="mono">{{.Server}}:{{.ServerPort}}</td><td class="mono">{{if .SNI}}{{.SNI}}{{else}}{{.Domain}}{{end}}</td><td>{{.TLSVersion}}{{if .JA4}}<br><span class="mono muted">{{.JA4}}</span>{{end}}</td><td>{{if .Process}}{{.Process}}{{else}}<span class="muted">{{t "proc.unknown"}}</span>{{end}}</td><td class="num">{{bytes .BytesOut}}</td><td class="num">{{bytes .BytesIn}}</td></tr>{{end}}
+</table></div>
+{{end}}
+
+<h2>{{t "tab.dns"}}</h2>
+{{if .DNS}}
+<div class="wrap"><table>
+<tr><th>{{t "col.name"}}</th><th>{{t "col.type"}}</th><th>{{t "col.transport"}}</th><th>{{t "col.queries"}}</th><th>{{t "col.rcode"}}</th><th>{{t "col.answers"}}</th><th>{{t "col.clients"}}</th><th>{{t "col.process"}}</th></tr>
+{{range .DNS}}<tr><td class="mono">{{.Name}}</td><td>{{.Type}}</td><td>{{.Transport}}</td><td class="num">{{.Queries}}/{{.Responses}}</td><td>{{.RCode}}</td><td class="mono">{{join .Answers ", "}}</td><td class="mono">{{join .Clients ", "}}</td><td>{{join .Processes ", "}}</td></tr>{{end}}
+</table></div>
+{{else}}<p class="muted">{{t "report.no_dns"}}</p>{{end}}
+
+<h2>{{t "tab.noise"}}</h2>
+{{if .Noise}}
+<div class="wrap"><table>
+<tr><th>{{t "col.source"}}</th><th>{{t "col.protocol"}}</th><th>{{t "col.per_min"}}</th><th>{{t "col.packets"}}</th><th>{{t "col.detail"}}</th></tr>
+{{range .Noise}}<tr><td class="mono">{{.Source}}{{if .MAC}}<br><span class="muted">{{.MAC}}</span>{{end}}</td><td>{{.Protocol}}</td><td class="num">{{printf "%.0f" .PerMin}}</td><td class="num">{{.Packets}}</td><td class="mono">{{.Detail}}</td></tr>{{end}}
+</table></div>
+{{else}}<p class="muted">{{t "report.no_noise"}}</p>{{end}}
+
+<p class="note">{{t "report.privacy"}}<br>{{t "legal.short"}}</p>
+</main>
+</body>
+</html>
