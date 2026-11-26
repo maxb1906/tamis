@@ -76,6 +76,20 @@ func (s *Snapshot) IsLocal(a netip.Addr) bool {
 	return false
 }
 
+// IsLocalAddr indique strictement si a est une adresse connue du poste
+// (faux quand les adresses sont inconnues).
+func (s *Snapshot) IsLocalAddr(a netip.Addr) bool {
+	if s == nil {
+		return false
+	}
+	for _, x := range s.Addrs {
+		if x == a {
+			return true
+		}
+	}
+	return false
+}
+
 // HasLocal indique si les adresses du poste sont connues.
 func (s *Snapshot) HasLocal() bool { return s != nil && len(s.Addrs) > 0 }
 

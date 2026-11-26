@@ -13,6 +13,7 @@ import (
 	"context"
 	"errors"
 	"io"
+	"strings"
 	"sync"
 	"sync/atomic"
 	"time"
@@ -527,8 +528,20 @@ func (e *Engine) attachEvidence(st *alertState) {
 	}
 }
 
+// nameOwner est implémenté par les résolveurs qui savent quel processus a
+// demandé un nom (ETW DNS-Client sous Windows) : sans lui, toutes les
+// requêtes DNS semblent venir du service client DNS (svchost).
+type nameOwner interface{ NameOwner(name string) uint32 }
+
 // DNS implémente detect.Emitter.
-func (e *Engine) DNS(q *event.DNSQuery) { e.emit(event.Event{Kind: event.KindDNS, DNS: q}) }
+func (e *Engine) DNS(q *event.DNSQuery) {
+	if no, ok := e.proc.(nameOwner); ok && (q.PID == 0 || strings.EqualFold(q.Process, "svchost.exe")) {
+		if pid := no.NameOwner(q.Name); pid != 0 {
+			q.PID, q.Process = pid, e.proc.Info(pid).Name
+		}
+	}
+	e.emit(event.Event{Kind: event.KindDNS, DNS: q})
+}
 
 // Noise implémente detect.Emitter.
 func (e *Engine) Noise(n []event.Noise) { e.emit(event.Event{Kind: event.KindNoise, Noise: n}) }
