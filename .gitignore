@@ -4,3 +4,5 @@
 /frontend/dist/*
 !/frontend/dist/.gitkeep
 testdata/fuzz/
+/frontend/src/wailsjs/
+/frontend/package.json.md5

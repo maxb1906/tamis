@@ -1,0 +1,17 @@
+{
+  "$schema": "https://wails.io/schemas/config.v2.json",
+  "name": "Tamis",
+  "outputfilename": "tamis",
+  "frontend:install": "npm install --no-audit --no-fund",
+  "frontend:build": "npm run build",
+  "frontend:dir": "./frontend",
+  "wailsjsdir": "./frontend/src/wailsjs",
+  "author": { "name": "maxb1906" },
+  "info": {
+    "companyName": "maxb1906",
+    "productName": "Tamis",
+    "productVersion": "1.0.0",
+    "copyright": "Tamis — GPL-3.0-or-later",
+    "comments": "Sniffer léger et analyseur de protocoles locaux"
+  }
+}

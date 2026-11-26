@@ -1,0 +1,28 @@
+:root {
+  --bg: #f6f6f4; --panel: #ffffff; --panel2: #f0f1f3; --fg: #1d1f21; --muted: #646b73; --line: #dfe2e6;
+  --accent: #2f6fdb; --accent-fg: #fff;
+  --crit: #b3261e; --high: #d9480f; --med: #a37a00; --low: #1c7ed6; --info: #5c677d; --ok: #2b8a3e;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #16181b; --panel: #1f2226; --panel2: #262a2f; --fg: #e6e6e6; --muted: #9aa3ad; --line: #33373d; --accent: #5b8def; }
+}
+* { box-sizing: border-box; }
+html, body, #app { height: 100%; margin: 0; }
+body { background: var(--bg); color: var(--fg); font: 13.5px/1.45 "Segoe UI", system-ui, sans-serif; }
+button { font: inherit; cursor: pointer; border: 1px solid var(--line); background: var(--panel); color: var(--fg); border-radius: 6px; padding: 6px 12px; }
+button:hover { border-color: var(--accent); }
+button.primary { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 600; }
+button:disabled { opacity: .5; cursor: default; }
+input[type=text], input[type=search], select { font: inherit; padding: 5px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); color: var(--fg); }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: 5px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { position: sticky; top: 0; background: var(--panel2); font-size: 11.5px; text-transform: uppercase; letter-spacing: .03em; color: var(--muted); z-index: 1; }
+td.num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.mono { font-family: Consolas, ui-monospace, monospace; font-size: 12.5px; }
+.muted { color: var(--muted); }
+.sev { display: inline-block; padding: 1px 8px; border-radius: 10px; color: #fff; font-size: 11.5px; font-weight: 600; white-space: nowrap; }
+.sev-critical { background: var(--crit); } .sev-high { background: var(--high); } .sev-medium { background: var(--med); }
+.sev-low { background: var(--low); } .sev-info { background: var(--info); }
+.pill { display: inline-block; padding: 1px 8px; border-radius: 10px; background: var(--panel2); border: 1px solid var(--line); font-size: 12px; }
+.scroll { overflow: auto; min-height: 0; }

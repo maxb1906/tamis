@@ -133,9 +133,7 @@ func (s *FileSource) ReadPacket(p *Packet) error {
 	if incl > maxBlockLength {
 		return fmt.Errorf("pcap : enregistrement de %d octets, fichier corrompu", incl)
 	}
-	if p.Buf == nil {
-		p.Buf = make([]byte, MaxSnap)
-	}
+	p.Grow(int(incl))
 	n := int(incl)
 	if n > len(p.Buf) {
 		// trame plus grande que MaxSnap : on tronque et on saute le reste

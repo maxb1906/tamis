@@ -42,7 +42,7 @@ func TestUsedKeysExist(t *testing.T) {
 	reCode := regexp.MustCompile(`(?:newAlert\([^,]+, [^,]+, [^,]+, |code(?:, sev)? :?= )"([a-z0-9_]+)"`)
 	reField := regexp.MustCompile(`\bev\((?:a|al), "([a-z0-9_]+)"`)
 	reValue := regexp.MustCompile(`"@([a-z0-9_]+)"`)
-	reKey := regexp.MustCompile(`(?:\bT\(|\bt\s|\bt\(|\$t\()"([a-z0-9_]+\.[a-z0-9_.]+)"`)
+	reKey := regexp.MustCompile(`(?:\bT\(|\bt\s|\bt\(|\$t\()["']([a-z0-9_]+\.[a-z0-9_.]+)["']`)
 	used := map[string]string{}
 	_ = filepath.Walk(root, func(p string, info os.FileInfo, err error) error {
 		if err != nil {

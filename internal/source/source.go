@@ -36,16 +36,33 @@ type Packet struct {
 	Buf    []byte // tampon de travail, alloué une fois
 }
 
-// NewPacket alloue un Packet avec un tampon de MaxSnap octets.
+// initialBuf est la taille initiale du tampon d'un Packet : assez pour une
+// trame Ethernet standard ; il grandit (une fois) pour les trames plus
+// grandes. 4096 paquets en attente occupent ainsi 8 Mo, pas 256.
+const initialBuf = 2048
+
+// NewPacket alloue un Packet.
 func NewPacket() *Packet {
-	return &Packet{Buf: make([]byte, MaxSnap)}
+	return &Packet{Buf: make([]byte, initialBuf)}
+}
+
+// Grow garantit un tampon d'au moins n octets (borné à MaxSnap).
+func (p *Packet) Grow(n int) []byte {
+	if n > MaxSnap {
+		n = MaxSnap
+	}
+	if len(p.Buf) < n {
+		p.Buf = make([]byte, max(n, 2*len(p.Buf)))
+		if len(p.Buf) > MaxSnap {
+			p.Buf = p.Buf[:MaxSnap]
+		}
+	}
+	return p.Buf
 }
 
 // Fill copie data dans le tampon du paquet (tronqué à MaxSnap).
 func (p *Packet) Fill(t time.Time, link LinkType, origLen int, data []byte) {
-	if p.Buf == nil {
-		p.Buf = make([]byte, MaxSnap)
-	}
+	p.Grow(len(data))
 	n := copy(p.Buf, data)
 	p.Data = p.Buf[:n]
 	p.Time = t

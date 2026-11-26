@@ -151,7 +151,18 @@ func MACString(m [6]byte) string { return netinfo.MAC(m).String() }
 // SafeName rend un nom de domaine affichable : octets non imprimables
 // échappés, longueur bornée.
 func SafeName(b []byte) string {
+	clean := len(b) <= 300
+	for _, c := range b {
+		if c < 0x21 || c >= 0x7f || c == '\\' {
+			clean = false
+			break
+		}
+	}
+	if clean {
+		return string(b) // cas courant : une seule allocation
+	}
 	var sb strings.Builder
+	sb.Grow(len(b) + 8)
 	for _, c := range b {
 		if len(b) > 0 && sb.Len() > 300 {
 			sb.WriteString("…")
