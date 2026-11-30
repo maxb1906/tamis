@@ -59,3 +59,7 @@ taux d'attribution des PID, performance réelle) est listé dans
 - Remplacer le corpus synthétique par de vraies captures du lab, et ajouter un banc sur un pcap de 1 Go (§11).
 - Release signée (GoReleaser + signature de code), dépôt public `maxb1906/tamis` à créer.
 - v2 : QUIC Initial (RFC 9001), SNI QUIC, ECH, pont avec Arpent.
+
+## 2026-11-30 — Mode suite (console Géomètre)
+
+`tamis suite info --json` / `tamis suite run --profile capture` (contrat `github.com/maxb1906/socle/suite` v0.1.0) : capture PktMon par défaut (pas de dépendance à Npcap), durée bornée (5 min par défaut, 30 min au plus), sans promiscuous ni charge utile ; rapport HTML, alertes NDJSON et pcapng des paquets d'alerte dans `--out`. Paramètre `replay` pour rejouer un pcap (tests). À vérifier sous Windows : capture PktMon réelle lancée à distance par WinRM (voir le protocole de lab de Géomètre).

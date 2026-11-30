@@ -16,6 +16,7 @@ import (
 	"github.com/wailsapp/wails/v2/pkg/runtime"
 	xwin "golang.org/x/sys/windows"
 
+	"github.com/maxb1906/socle/suite"
 	"github.com/maxb1906/tamis/internal/cli"
 	"github.com/maxb1906/tamis/internal/gui"
 )
@@ -24,6 +25,11 @@ import (
 var assets embed.FS
 
 func main() {
+	// Mode suite (console Géomètre) : jamais d'interface ni de rattachement
+	// à une console ; les événements vont dans les poignées héritées.
+	if suite.IsSuiteCommand(os.Args[1:]) {
+		os.Exit(suite.Main(os.Args[2:], cli.SuiteTool{}, os.Stdout, os.Stderr))
+	}
 	if cli.IsCommand(os.Args[1:]) {
 		attachConsole()
 		os.Exit(cli.Main(os.Args[1:], os.Stdout, os.Stderr))

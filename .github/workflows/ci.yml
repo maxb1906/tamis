@@ -67,3 +67,21 @@ jobs:
         with:
           version: "v2.20.1"
           args: release --snapshot --clean --skip=publish
+
+  suite-windows:
+    name: Contrat suite (Windows, exe compilé)
+    needs: build
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+      - uses: actions/download-artifact@v8
+        with:
+          name: tamis-binaries
+          path: dist
+      - name: Kit de conformité de la suite (suitecheck, exécution réelle)
+        shell: pwsh
+        run: go run github.com/maxb1906/socle/cmd/suitecheck -tool tamis -params .github/suite-params.json -- ./dist/tamis-windows-amd64.exe

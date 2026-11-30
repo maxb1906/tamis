@@ -70,6 +70,10 @@ make gui         # wails build -platform windows/amd64,windows/arm64
 
 Architecture : `Source → anneau → décodage → flux → détecteurs → bus d'événements → sinks`. Les détails sont dans [docs/Structure projet.md](docs/Structure%20projet.md), l'état d'avancement dans [docs/AVANCEMENT.md](docs/AVANCEMENT.md), et les vérifications à faire sur un vrai Windows dans [docs/TESTS-WINDOWS.md](docs/TESTS-WINDOWS.md).
 
+## Mode suite (console Géomètre)
+
+`tamis suite info --json` et `tamis suite run --profile <id> --out <dossier> --data <dossier>` implémentent le [contrat suite v1](https://github.com/maxb1906/socle/blob/main/CONTRACT.md) : aucune fenêtre, événements NDJSON sur la sortie standard, rapports natifs et `result.json` dans `--out`, codes de sortie 0 à 4. C'est ainsi que la console [Géomètre](https://github.com/maxb1906/geometre) pilote l'outil, en local ou à distance. La conformité est vérifiée en CI par le kit du socle.
+
 ## Licence
 
 GPL-3.0. Voir [LICENSE](LICENSE).
