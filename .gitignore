@@ -6,3 +6,7 @@
 testdata/fuzz/
 /frontend/src/wailsjs/
 /frontend/package.json.md5
+
+# Ressources Windows générées (tools/winres)
+rsrc_windows_*.syso
+/dist-goreleaser/

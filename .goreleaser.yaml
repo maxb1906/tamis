@@ -1,0 +1,49 @@
+# GoReleaser — publication des binaires dans les GitHub Releases à chaque tag vX.Y.Z.
+# Même forme que le reste de la suite : une archive tamis_<version>_windows_<arch>.zip
+# avec l'exe, LICENSE et les README, et SHA256SUMS.
+version: 2
+project_name: tamis
+dist: dist-goreleaser
+
+before:
+  hooks:
+    # Interface graphique embarquée (frontend/dist) et ressources Windows (icône, manifeste, version).
+    - make frontend
+    - go run ./tools/winres -version {{ .Version }} -name "Tamis" -exe tamis -desc "Tamis - lightweight sniffer and local protocol analyzer"
+
+builds:
+  - id: tamis
+    main: .
+    binary: tamis
+    env: [CGO_ENABLED=0]
+    flags: [-trimpath]
+    tags: [desktop, production]
+    ldflags: ["-s -w -X main.version={{ .Version }} -H windowsgui"]
+    targets: [windows_amd64, windows_arm64]
+    mod_timestamp: "{{ .CommitTimestamp }}"
+
+archives:
+  - id: tamis
+    ids: [tamis]
+    name_template: "tamis_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+    formats: [zip]
+    files: [LICENSE, README.md, README.en.md]
+
+checksum:
+  name_template: SHA256SUMS
+  algorithm: sha256
+
+changelog:
+  use: github
+  sort: asc
+  filters:
+    exclude: ["^docs:", "^ci:"]
+
+release:
+  draft: false
+  prerelease: auto
+  name_template: "Tamis {{ .Version }}"
+  footer: |
+    **Windows** : téléchargez `tamis_{{ .Version }}_windows_amd64.zip` (ou `windows_arm64`), décompressez-le et lancez `tamis.exe` en administrateur (capture PktMon intégrée à Windows, Npcap facultatif).
+    L'exécutable n'est pas encore signé : Windows SmartScreen peut afficher un avertissement (« Informations complémentaires » → « Exécuter quand même »).
+    Vérifiez l'intégrité avec `SHA256SUMS`.

@@ -41,20 +41,29 @@ jobs:
         run: make fuzz FUZZTIME=10s
 
   build:
-    name: wails build (windows/amd64, windows/arm64)
+    name: Build (windows/amd64, windows/arm64)
     needs: test
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
       - uses: actions/setup-go@v7
         with:
           go-version-file: go.mod
       - uses: actions/setup-node@v6
         with:
           node-version: lts/*
-      - run: go install github.com/wailsapp/wails/v2/cmd/wails@v2.17.1
-      - run: make gui
-      - uses: actions/upload-artifact@v6
+      - run: make build-all
+      - name: SHA-256
+        run: cd dist && sha256sum * > SHA256SUMS && cat SHA256SUMS
+      - uses: actions/upload-artifact@v7
         with:
-          name: tamis-windows
-          path: build/bin/*.exe
+          name: tamis-binaries
+          path: dist/
+          if-no-files-found: error
+      - name: Vérification de la configuration GoReleaser (à blanc)
+        uses: goreleaser/goreleaser-action@v7
+        with:
+          version: "v2.20.1"
+          args: release --snapshot --clean --skip=publish
