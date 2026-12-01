@@ -55,17 +55,33 @@ func Main(args []string, stdout, stderr io.Writer) int {
 	default:
 		fmt.Fprintln(stderr, tr.T("cli.unknown_command", "cmd", args[0]))
 		usage(stderr, tr)
-		return 2
+		return exitUsage
 	}
 	if err != nil {
 		if errors.Is(err, flag.ErrHelp) {
 			return 0
 		}
 		fmt.Fprintln(stderr, "tamis:", err)
-		return 1
+		var ue usageError
+		if errors.As(err, &ue) {
+			return exitUsage
+		}
+		return exitError
 	}
 	return 0
 }
+
+// Codes de sortie de la CLI (contrat v2 des suites).
+const (
+	exitError = 3 // erreur d'exécution
+	exitUsage = 7 // mauvaise utilisation (option, fichier manquant)
+)
+
+// usageError signale une erreur d'utilisation (code 7).
+type usageError struct{ err error }
+
+func (e usageError) Error() string { return e.err.Error() }
+func (e usageError) Unwrap() error { return e.err }
 
 func usage(w io.Writer, tr *i18n.Translator) {
 	fmt.Fprintln(w, tr.T("cli.usage", "version", Version))
@@ -134,7 +150,7 @@ func runCapture(args []string, stdout, stderr io.Writer, file bool) error {
 	o.flags(fs, file)
 	pos, err := parseInterleaved(fs, args)
 	if err != nil {
-		return err
+		return usageError{err}
 	}
 	lang := o.lang
 	if lang == "" {
@@ -143,7 +159,7 @@ func runCapture(args []string, stdout, stderr io.Writer, file bool) error {
 	tr := b.Translator(lang)
 	minSev, err := event.ParseSeverity(o.minSev)
 	if err != nil {
-		return err
+		return usageError{err}
 	}
 
 	var src source.Source
@@ -152,7 +168,7 @@ func runCapture(args []string, stdout, stderr io.Writer, file bool) error {
 	live := !file
 	if file {
 		if len(pos) != 1 {
-			return errors.New(tr.T("cli.read_needs_file"))
+			return usageError{errors.New(tr.T("cli.read_needs_file"))}
 		}
 		fsrc, err := source.OpenFile(pos[0])
 		if err != nil {

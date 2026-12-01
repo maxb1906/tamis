@@ -10,7 +10,7 @@
 
   let screen = $state('start') // start | session
   let tab = $state('alerts')
-  let info = $state({ version: '', languages: ['fr', 'en'] })
+  let info = $state({ version: '', languages: ['fr', 'nl', 'en'] })
   let alerts = $state(new Map())
   let dns = $state(new Map())
   let flows = $state(new Map())
@@ -102,7 +102,7 @@
       <button onclick={() => save('evidence')} disabled={running}>{$t('gui.evidence')}</button>
     {/if}
     <select value={$lang} onchange={(e) => setLang(e.currentTarget.value)} aria-label="Langue / Language">
-      {#each info.languages || ['fr', 'en'] as l}<option value={l}>{l.toUpperCase()}</option>{/each}
+      {#each info.languages || ['fr', 'nl', 'en'] as l}<option value={l}>{l.toUpperCase()}</option>{/each}
     </select>
   </header>
 

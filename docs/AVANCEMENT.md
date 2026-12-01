@@ -63,3 +63,11 @@ taux d'attribution des PID, performance réelle) est listé dans
 ## 2026-11-30 — Mode suite (console Géomètre)
 
 `tamis suite info --json` / `tamis suite run --profile capture` (contrat `github.com/maxb1906/socle/suite` v0.1.0) : capture PktMon par défaut (pas de dépendance à Npcap), durée bornée (5 min par défaut, 30 min au plus), sans promiscuous ni charge utile ; rapport HTML, alertes NDJSON et pcapng des paquets d'alerte dans `--out`. Paramètre `replay` pour rejouer un pcap (tests). À vérifier sous Windows : capture PktMon réelle lancée à distance par WinRM (voir le protocole de lab de Géomètre).
+
+## Réorganisation des suites (2026-12-01)
+
+Cahier des charges : `socle/docs/REORGANISATION.md` (branche `reorg`).
+- **Tamis passe dans la suite de dépannage Casse** (dépôt inchangé).
+- Contrat **suite v2** (`github.com/maxb1906/socle/v2`, `replace ../socle` jusqu'à la publication) : `result.json` v2, textes FR/NL/EN.
+- **Néerlandais** : `internal/i18n/locales/nl.json` complet (interface, rapport, alertes, CLI).
+- **Codes de sortie de la CLI** alignés sur le contrat v2 : 3 erreur d'exécution (au lieu de 1), 7 mauvaise utilisation (au lieu de 2).

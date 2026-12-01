@@ -16,7 +16,7 @@ import (
 	"github.com/wailsapp/wails/v2/pkg/runtime"
 	xwin "golang.org/x/sys/windows"
 
-	"github.com/maxb1906/socle/suite"
+	"github.com/maxb1906/socle/v2/suite"
 	"github.com/maxb1906/tamis/internal/cli"
 	"github.com/maxb1906/tamis/internal/gui"
 )
@@ -53,7 +53,7 @@ func main() {
 	if err != nil {
 		attachConsole()
 		println("Tamis :", err.Error())
-		os.Exit(1)
+		os.Exit(3) // erreur d'exécution (contrat v2)
 	}
 }
 
