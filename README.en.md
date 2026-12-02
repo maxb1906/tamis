@@ -5,6 +5,8 @@
 [![CI](https://github.com/maxb1906/tamis/actions/workflows/ci.yml/badge.svg)](https://github.com/maxb1906/tamis/actions/workflows/ci.yml)
 [![Licence: GPL-3.0](https://img.shields.io/badge/licence-GPL--3.0-blue.svg)](LICENSE)
 
+> **[Casse](https://github.com/maxb1906/casse) suite** — troubleshooting suite — printing, peripherals, displays, connectivity, traffic, hardware, slowness (formerly in Géomètre). Driven by the `casse.exe` console (“Network” (Casse) and “Incident” (Établi) profiles); still usable on its own. Common suite contract: [socle v2](https://github.com/maxb1906/socle/blob/main/CONTRACT.md).
+
 A **lightweight** sniffer and local protocol analyser for **Windows**. Tamis listens on a network interface and keeps only the metadata useful for troubleshooting and security. It answers one question: *"What is this machine saying on the network, and what is wrong?"*
 
 It is not Wireshark: no full dissection tree, no payload storage. It is a dashboard in a single executable, with a native GUI (WebView2), a CLI, and text exports.

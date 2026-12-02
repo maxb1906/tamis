@@ -5,6 +5,8 @@
 [![CI](https://github.com/maxb1906/tamis/actions/workflows/ci.yml/badge.svg)](https://github.com/maxb1906/tamis/actions/workflows/ci.yml)
 [![Licence : GPL-3.0](https://img.shields.io/badge/licence-GPL--3.0-blue.svg)](LICENSE)
 
+> **Suite [Casse](https://github.com/maxb1906/casse)** — suite de dépannage — impression, périphériques, écrans, connectivité, trafic, matériel, lenteurs (anciennement dans Géomètre). Piloté par la console `casse.exe` (profils « Réseau » (Casse) et « Incident » (Établi)) ; reste utilisable seul. Contrat commun des suites : [socle v2](https://github.com/maxb1906/socle/blob/main/CONTRACT.md).
+
 Sniffer **léger** et analyseur de protocoles locaux pour **Windows**. Tamis écoute une interface réseau et ne garde que les métadonnées utiles au diagnostic et à la sécurité. Il répond à une question : *« Qu'est-ce que cette machine raconte sur le réseau, et qu'est-ce qui cloche ? »*
 
 Ce n'est pas un Wireshark : pas d'arbre de dissection complet, pas de stockage de charge utile. C'est un tableau de bord dans un seul exécutable, avec une GUI native (WebView2), une CLI, et des exports texte.
