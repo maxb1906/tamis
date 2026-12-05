@@ -3,7 +3,7 @@ module github.com/maxb1906/tamis
 go 1.27.4
 
 require (
-	github.com/maxb1906/socle/v2 v2.0.0
+	github.com/maxb1906/socle/v2 v2.1.0
 	github.com/tc-hib/winres v0.3.1
 	github.com/wailsapp/wails/v2 v2.17.1
 	golang.org/x/sys v0.50.0
